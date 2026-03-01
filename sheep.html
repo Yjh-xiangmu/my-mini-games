@@ -2,456 +2,458 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>羊了个羊 (简化版)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>羊了个羊 - 极限挑战版</title>
     <style>
+        :root {
+            --primary-color: #6c5ce7;
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+        }
         body {
             margin: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            overflow: hidden;
-            color: #333;
-            padding-top: 50px;
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            overflow: hidden; /* 防止手机端下拉刷新和滚动 */
+            touch-action: none;
         }
-        .back-link {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            text-decoration: none;
-            color: #fff;
-            background: rgba(255, 255, 255, 0.2);
+
+        /* 顶部导航与状态栏 */
+        .header-bar {
+            width: 100%;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.6);
             backdrop-filter: blur(10px);
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            transition: background 0.3s;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
             z-index: 100;
         }
-        .back-link:hover {
-            background: rgba(255, 255, 255, 0.4);
-        }
-        h1 {
+        .back-link {
+            text-decoration: none;
             color: #333;
-            margin-bottom: 20px;
-            font-size: 1.8rem;
-            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
-        }
-        /* 游戏区域 - 必须足够大 */
-        .game-container {
-            position: relative;
-            width: 90%;
-            max-width: 450px;
-            height: 65vh; /* 留出空间给槽位 */
-            border-radius: 20px;
-            border: 2px solid #fff;
-            background: rgba(255, 255, 255, 0.4);
-            backdrop-filter: blur(5px);
-            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
-            overflow: visible; /* 允许牌移出 */
-            margin-bottom: 20px;
-        }
-        /* 卡牌样式 */
-        .tile {
-            position: absolute;
-            width: 50px;
-            height: 50px;
-            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 26px;
-            font-weight: bold;
-            color: #fff;
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.2s, opacity 0.2s, left 0.3s, top 0.3s, scale 0.3s;
-            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
-            border: 2px solid #fff;
-        }
-        /* 被覆盖状态 */
-        .tile.covered {
-            opacity: 0.5;
-            filter: grayscale(80%);
-            pointer-events: none;
-            cursor: not-allowed;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-            transform: scale(0.95);
-        }
-        /* 卡牌背景色和文字颜色（简化版） */
-        .tile-0 { background-color: #ff7675; color: #fff; } /* 🍎 */
-        .tile-1 { background-color: #74b9ff; color: #fff; } /* 🍇 */
-        .tile-2 { background-color: #55e6c1; color: #333; } /* 🍌 */
-        .tile-3 { background-color: #fdcb6e; color: #fff; } /* 🍓 */
-        .tile-4 { background-color: #a29bfe; color: #fff; } /* 🍒 */
-        .tile-5 { background-color: #fd79a8; color: #fff; } /* 🍉 */
-        .tile-6 { background-color: #fab1a0; color: #333; } /* 🍑 */
-        .tile-7 { background-color: #81ecec; color: #333; } /* 🍍 */
-        .tile-8 { background-color: #ff9f43; color: #fff; } /* 🥝 */
-        .tile-9 { background-color: #ffeaa7; color: #333; } /* 🍋 */
-        .tile-10 { background-color: #dfe6e9; color: #333; } /* 🍐 */
-        .tile-11 { background-color: #636e72; color: #fff; } /* 🍊 */
-
-        /* 槽位区域 */
-        .slot-bar {
-            position: fixed;
-            bottom: 3vh;
-            width: 90%;
-            max-width: 480px;
-            height: 65px;
-            display: flex;
-            justify-content: center;
             align-items: center;
             gap: 5px;
-            padding: 8px;
-            background: rgba(0, 0, 0, 0.4);
-            border-radius: 40px;
-            border: 3px solid #777;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            z-index: 90;
         }
-        .slot {
-            width: 50px;
-            height: 50px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px dashed rgba(255, 255, 255, 0.3);
-        }
-        /* 槽位内的牌 */
-        .slot-tile {
-            position: relative;
-            transform: scale(0.9);
-            box-shadow: none;
-            transition: transform 0.2s, opacity 0.2s, left 0.1s, top 0.1s; /* 槽位内快速移动 */
+        .level-info {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        /* 输赢弹窗 */
-        .game-over, .win {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.8);
-            background: rgba(255, 255, 255, 0.95);
-            padding: 40px;
-            border-radius: 30px;
-            text-align: center;
-            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
-            z-index: 1000;
-            display: none;
-            transition: transform 0.3s ease, opacity 0.3s;
-            backdrop-filter: blur(20px);
-        }
-        .game-over.show, .win.show {
-            display: block;
-            transform: translate(-50%, -50%) scale(1);
-            opacity: 1;
-        }
-        .game-over h2 { color: #ff4757; margin-top: 0; }
-        .win h2 { color: #2ecc71; margin-top: 0; }
-        .restart-btn {
+        /* 游戏主区域 */
+        .game-area {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             margin-top: 20px;
-            padding: 12px 30px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: #fff;
-            background: #6c5ce7;
-            border: none;
-            border-radius: 30px;
-            cursor: pointer;
-            transition: background 0.3s;
         }
-        .restart-btn:hover { background: #8172ea; }
+        .board {
+            position: relative;
+            width: 320px; /* 适配手机屏幕 */
+            height: 380px;
+        }
+
+        /* 卡牌精美样式 */
+        .tile {
+            position: absolute;
+            width: 46px;
+            height: 52px;
+            background: #fff;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 4px 0 #d1d8e0, 0 5px 5px rgba(0,0,0,0.2); /* 3D 立体感 */
+            border: 1px solid #f1f2f6;
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), filter 0.3s;
+            transform-origin: center bottom;
+        }
+        /* 覆盖状态的暗化处理 */
+        .tile.covered {
+            filter: brightness(0.6);
+            box-shadow: 0 2px 0 #a4b0be, 0 2px 2px rgba(0,0,0,0.1);
+            transform: translateY(2px); /* 被压住的视觉感 */
+            cursor: not-allowed;
+        }
+        /* 点击时的动态按压效果 */
+        .tile:active:not(.covered) {
+            transform: translateY(4px) scale(0.95);
+            box-shadow: 0 0 0 #d1d8e0;
+        }
+
+        /* 底部槽位 */
+        .slot-container {
+            width: 95%;
+            max-width: 400px;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            gap: 4px;
+            border: 2px solid #fff;
+        }
+        .slot-bg {
+            flex: 1;
+            height: 54px;
+            background: rgba(0,0,0,0.03);
+            border-radius: 6px;
+            border: 1px dashed #ccc;
+        }
+
+        /* 在槽位里的卡牌 */
+        .slot-tile {
+            position: absolute;
+            bottom: 38px; /* 根据槽位位置计算 */
+            width: 46px;
+            height: 52px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Q弹动画 */
+            z-index: 1000;
+        }
+
+        /* 消除特效动画 */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3) rotate(10deg); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+        .popping {
+            animation: pop 0.4s forwards;
+            pointer-events: none;
+        }
+
+        /* 弹窗 UI */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            text-align: center;
+            transform: translateY(50px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+        }
+        .modal-title { font-size: 2rem; margin-bottom: 10px; }
+        .win-title { color: #2ecc71; }
+        .lose-title { color: #e74c3c; }
+        .action-btn {
+            margin-top: 20px;
+            padding: 12px 36px;
+            font-size: 1.2rem;
+            color: white;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 15px rgba(108, 92, 231, 0.3);
+            transition: transform 0.2s;
+        }
+        .action-btn:active { transform: scale(0.95); }
+
     </style>
 </head>
 <body>
 
-    <a href="index.html" class="back-link">← 返回首页</a>
-    <h1>羊了个羊 (简化版)</h1>
-
-    <div class="game-container" id="gameContainer"></div>
-
-    <div class="slot-bar" id="slotBar">
-        <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+    <div class="header-bar">
+        <a href="index.html" class="back-link">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            返回
+        </a>
+        <div class="level-info" id="levelDisplay">第 1 关</div>
     </div>
 
-    <div class="game-over" id="gameOver">
-        <h2>GAME OVER!</h2>
-        <p>槽位已满，挑战失败。</p>
-        <button class="restart-btn" onclick="resetGame()">重新开始</button>
+    <div class="game-area">
+        <div class="board" id="board"></div>
     </div>
 
-    <div class="win" id="win">
-        <h2>恭喜通关!</h2>
-        <p>所有方块已消除，你太棒了！</p>
-        <button class="restart-btn" onclick="resetGame()">再玩一次</button>
+    <div class="slot-container" id="slotContainer">
+        <div class="slot-bg"></div><div class="slot-bg"></div><div class="slot-bg"></div>
+        <div class="slot-bg"></div><div class="slot-bg"></div><div class="slot-bg"></div><div class="slot-bg"></div>
+    </div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle">提示</h2>
+            <p id="modalDesc">描述信息</p>
+            <button class="action-btn" id="modalBtn">继续</button>
+        </div>
     </div>
 
     <script>
-        // 定义12种不同的方块图案/颜色
-        const tileTypes = [
-            { symbol: '🍎', colorIndex: 0 }, { symbol: '🍇', colorIndex: 1 }, { symbol: '🍌', colorIndex: 2 },
-            { symbol: '🍓', colorIndex: 3 }, { symbol: '🍒', colorIndex: 4 }, { symbol: '🍉', colorIndex: 5 },
-            { symbol: '🍑', colorIndex: 6 }, { symbol: '🍍', colorIndex: 7 }, { symbol: '🥝', colorIndex: 8 },
-            { symbol: '🍋', colorIndex: 9 }, { symbol: '🍊', colorIndex: 10 }, { symbol: '🍐', colorIndex: 11 }
+        // 游戏核心数据
+        const ICONS = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍑', '🍍', '🥝', '🍒', '🍋', '🥥', '🥑', '🍔', '🍟', '🍕'];
+        const MAX_SLOTS = 7;
+        const TILE_WIDTH = 46;
+        const TILE_HEIGHT = 52;
+
+        // 5个关卡的配置：类型数量、层数、总堆叠密度
+        const LEVELS = [
+            { types: 3, pairs: 3 },   // 关卡 1：极其简单，3种图案，每种3组(3消)=27张牌
+            { types: 6, pairs: 5 },   // 关卡 2：入门，6种图案，每种5组=90张牌
+            { types: 9, pairs: 7 },   // 关卡 3：进阶，9种图案，每种7组=189张牌
+            { types: 12, pairs: 9 },  // 关卡 4：困难，12种图案，每种9组=324张牌
+            { types: 15, pairs: 12 }  // 关卡 5：地狱，15种图案，每种12组=540张牌 (挑战极限)
         ];
 
-        const gameContainer = document.getElementById('gameContainer');
-        const slotBar = document.getElementById('slotBar');
-        const gameOverScreen = document.getElementById('gameOver');
-        const winScreen = document.getElementById('win');
+        let currentLevel = 0;
+        let boardTiles = []; // 棋盘上的牌
+        let slotTiles = [];  // 槽位里的牌
+        let isAnimating = false; // 防抖
 
-        let tiles = []; // 存储所有游戏区域内的牌
-        let slotTiles = []; // 存储所有槽位内的牌
-        const maxSlots = 7;
-        let isGameOver = false;
+        const boardEl = document.getElementById('board');
+        const slotContainerEl = document.getElementById('slotContainer');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const modalBtn = document.getElementById('modalBtn');
 
-        // 初始化游戏
-        function initGame() {
-            gameContainer.innerHTML = '';
-            // 清空旧数据
-            tiles = [];
+        // 初始化一关
+        function initLevel(levelIndex) {
+            boardEl.innerHTML = '';
+            boardTiles = [];
             slotTiles = [];
-            gameOverScreen.classList.remove('show');
-            winScreen.classList.remove('show');
-            isGameOver = false;
+            document.querySelectorAll('.slot-tile').forEach(el => el.remove());
+            isAnimating = false;
 
-            // 1. 生成牌组：确保每种牌都是3的倍数。这里生成15种类型各4组3消，总共15*4*3=180张牌覆盖层级
-            // 简化版改为12种类型，每种生成5组，总共12*5*3=180张，增加重叠
-            const totalTypesToUse = 12;
-            const setsPerType = 5;
-            let tileList = [];
-            for (let i = 0; i < totalTypesToUse; i++) {
-                for (let j = 0; j < setsPerType * 3; j++) {
-                    tileList.push(i); // 将类型索引加入列表
+            levelDisplay.innerText = `第 ${levelIndex + 1} 关`;
+            const config = LEVELS[levelIndex];
+
+            // 1. 准备牌池 (保证必定能3消)
+            let deck = [];
+            for (let i = 0; i < config.types; i++) {
+                for (let p = 0; p < config.pairs * 3; p++) {
+                    deck.push(ICONS[i]);
                 }
             }
+            // 打乱牌池
+            deck.sort(() => Math.random() - 0.5);
 
-            // 2. 打乱牌组顺序
-            for (let i = tileList.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [tileList[i], tileList[j]] = [tileList[j], tileList[i]];
-            }
+            // 2. 发牌到桌面（算法：在一定范围内随机散落生成堆叠）
+            const boardW = boardEl.clientWidth - TILE_WIDTH;
+            const boardH = boardEl.clientHeight - TILE_HEIGHT;
 
-            // 3. 将牌随机分配层级并重叠放置
-            // 定义层级和每层牌数，这里使用多层小范围随机偏移
-            const layers = [
-                { count: 40, yRange: [20, 150], xRange: [20, 200] },
-                { count: 35, yRange: [50, 180], xRange: [50, 230] },
-                { count: 30, yRange: [80, 210], xRange: [80, 260] },
-                { count: 25, yRange: [110, 240], xRange: [110, 290] },
-                { count: 20, yRange: [140, 270], xRange: [140, 320] },
-                { count: 15, yRange: [170, 300], xRange: [170, 350] },
-                { count: 10, yRange: [200, 330], xRange: [200, 380] },
-                { count: 5, yRange: [230, 360], xRange: [230, 400] }
-            ];
-
-            let tileIndex = 0;
-            const containerWidth = gameContainer.offsetWidth || 300; // 获取不到宽度则默认小一点
-            const containerHeight = gameContainer.offsetHeight || 400;
-
-            layers.forEach((layerData, layerNum) => {
-                for (let i = 0; i < layerData.count && tileIndex < tileList.length; i++) {
-                    const typeIndex = tileList[tileIndex++];
-                    const tileType = tileTypes[typeIndex];
-                    const tile = document.createElement('div');
-                    tile.className = `tile tile-${tileType.colorIndex}`;
-                    tile.innerText = tileType.symbol;
-
-                    // 随机位置，但限制在合理范围内并允许超出以增加混乱感
-                    const left = Math.random() * (containerWidth - 60) + 10;
-                    const top = Math.random() * (containerHeight - 120) + 10;
-                    tile.style.left = `${left}px`;
-                    tile.style.top = `${top}px`;
-
-                    // 初始缩放和层级
-                    tile.style.transform = `scale(0.8)`;
-                    tile.style.zIndex = layerNum + 10;
-
-                    // 存储牌信息
-                    const tileObj = {
-                        element: tile,
-                        id: tileIndex, // 简单使用索引作为ID
-                        layer: layerNum,
-                        x: left,
-                        y: top,
-                        width: 50,
-                        height: 50,
-                        typeIndex: typeIndex,
-                        symbol: tileType.symbol,
-                        colorIndex: tileType.colorIndex,
-                        isCovered: false,
-                        isRemoved: false // 是否已移出游戏区域
-                    };
-                    tiles.push(tileObj);
-
-                    // 添加点击事件
-                    tile.addEventListener('click', () => handleTileClick(tileObj));
-
-                    gameContainer.appendChild(tile);
-                }
-            });
-
-            // 4. 初始计算覆盖状态
-            updateCoveredStatus();
-        }
-
-        // 计算覆盖状态函数
-        function updateCoveredStatus() {
-            const containerWidth = gameContainer.offsetWidth;
-            const containerHeight = gameContainer.offsetHeight;
-
-            tiles.forEach(tile1 => {
-                if (tile1.isRemoved) return; // 已移牌不需要检查
-
-                tile1.isCovered = false; // 默认未覆盖
-
-                // 检查所有在更高层级的未移牌是否重叠
-                for (let i = 0; i < tiles.length; i++) {
-                    const tile2 = tiles[i];
-                    if (tile2.isRemoved) continue; // 忽略已移牌
-
-                    if (tile2.layer > tile1.layer) { // 只有上层牌才覆盖下层牌
-                        // 检查是否有重叠 (简化检查)
-                        const overlapX = 20; // 定义必须重叠超过20像素
-                        const overlapY = 20;
-                        if (tile2.x < tile1.x + tile1.width - overlapX &&
-                            tile2.x + tile2.width > tile1.x + overlapX &&
-                            tile2.y < tile1.y + tile1.height - overlapY &&
-                            tile2.y + tile2.height > tile1.y + overlapY) {
-                            tile1.isCovered = true;
-                            break; // 只要有一张覆盖即可
-                        }
-                    }
-                }
-
-                // 应用覆盖样式
-                if (tile1.isCovered) {
-                    tile1.element.classList.add('covered');
-                } else {
-                    tile1.element.classList.remove('covered');
-                    tile1.element.style.transform = `scale(1)`; // 未覆盖时恢复原大
-                    tile1.element.style.zIndex = 100; // 并稍微置顶一点
-                }
-            });
-        }
-
-        // 处理卡牌点击
-        function handleTileClick(tileObj) {
-            if (isGameOver || tileObj.isCovered || tileObj.isRemoved) return;
-
-            // 标志为已移出
-            tileObj.isRemoved = true;
-
-            // 1. 移牌效果：获取当前位置，动画移动到槽位 (简化动画：直接隐藏并添加到槽位)
-            // 真实克隆需要计算移动轨迹，这里简化为移出视野并快速添加到槽位
-            tileObj.element.style.opacity = '0';
-
-            // 2. 重新计算覆盖状态
-            updateCoveredStatus();
-
-            // 3. 添加到槽位逻辑
-            // 查找是否已有同类型的牌在槽位中
-            let insertIndex = slotTiles.length;
-            for (let i = 0; i < slotTiles.length; i++) {
-                if (slotTiles[i].typeIndex === tileObj.typeIndex) {
-                    insertIndex = i + 1; // 插入到第一个同类型牌后面
-                    break;
-                }
-            }
-
-            // 复制牌对象信息用于槽位显示
-            const slotTileObj = { ...tileObj, element: null }; // 槽位不需要原元素，将另创
-            slotTiles.splice(insertIndex, 0, slotTileObj);
-
-            // 重新渲染槽位显示
-            renderSlotBar();
-
-            // 4. 检查是否三消
-            checkForMatch(tileObj.typeIndex);
-
-            // 5. 检查输赢判定
-            // 槽位已满且没有刚好三消
-            if (slotTiles.length === maxSlots && !checkForMatch(tileObj.typeIndex, true)) {
-                // 延迟一点显示失败，以便看完消除动画 (这里简化直接判定)
-                isGameOver = true;
-                gameOverScreen.classList.add('show');
-            }
-
-            // 所有牌都移除
-            if (tiles.every(t => t.isRemoved)) {
-                isGameOver = true;
-                winScreen.classList.add('show');
-            }
-        }
-
-        // 重新渲染槽位显示
-        function renderSlotBar() {
-            // 获取所有槽位容器
-            const slots = slotBar.querySelectorAll('.slot');
-
-            // 清除所有现有牌
-            slots.forEach(slot => {
-                slot.innerHTML = '';
-            });
-
-            // 根据数据在对应槽位渲染牌
-            for (let i = 0; i < slotTiles.length && i < maxSlots; i++) {
-                const slotData = slotTiles[i];
+            deck.forEach((icon, index) => {
                 const tile = document.createElement('div');
-                tile.className = `tile slot-tile tile-${slotData.colorIndex}`;
-                tile.innerText = slotData.symbol;
-                tile.style.transform = 'scale(1)'; // 确保大小正常
-                slots[i].appendChild(tile);
-            }
+                tile.className = 'tile';
+                tile.innerText = icon;
+
+                // 越往后的牌层级越高，通过 index 分配不同的坐标范围制造“塔”的感觉
+                const layer = Math.floor(index / 15);
+                const shrink = Math.min(layer * 5, 80); // 越高层越集中在中间
+
+                const x = shrink + Math.random() * (boardW - shrink * 2);
+                const y = shrink + Math.random() * (boardH - shrink * 2);
+
+                tile.style.left = `${x}px`;
+                tile.style.top = `${y}px`;
+                tile.style.zIndex = index; // z-index 决定覆盖关系
+
+                const tileData = { id: index, icon, x, y, el: tile, isCovered: false };
+                boardTiles.push(tileData);
+
+                // 点击事件
+                tile.addEventListener('mousedown', () => handleTileClick(tileData));
+                tile.addEventListener('touchstart', (e) => { e.preventDefault(); handleTileClick(tileData); });
+
+                boardEl.appendChild(tile);
+            });
+
+            updateCoverState();
         }
 
-        // 检查三消逻辑 (justCheck: 是否只是检查不消除)
-        function checkForMatch(typeIndex, justCheck = false) {
-            let typeCount = 0;
-            for (let i = 0; i < slotTiles.length; i++) {
-                if (slotTiles[i].typeIndex === typeIndex) {
-                    typeCount++;
-                }
-            }
+        // 计算覆盖关系（核心物理逻辑）
+        function updateCoverState() {
+            for (let i = 0; i < boardTiles.length; i++) {
+                const t1 = boardTiles[i];
+                t1.isCovered = false;
 
-            if (typeCount === 3) {
-                if (justCheck) return true; // 发现匹配
-
-                // 移除这3张牌：从数据中移除对应类型的3张牌
-                let removedCount = 0;
-                for (let i = slotTiles.length - 1; i >= 0 && removedCount < 3; i--) {
-                    if (slotTiles[i].typeIndex === typeIndex) {
-                        slotTiles.splice(i, 1);
-                        removedCount++;
+                // 检查比它层级高（数组索引大）的牌是否挡住它
+                for (let j = i + 1; j < boardTiles.length; j++) {
+                    const t2 = boardTiles[j];
+                    // 碰撞检测（容错处理，缩小一点判定范围让边缘露出的可以点）
+                    const offset = 10;
+                    if (
+                        t2.x < t1.x + TILE_WIDTH - offset &&
+                        t2.x + TILE_WIDTH > t1.x + offset &&
+                        t2.y < t1.y + TILE_HEIGHT - offset &&
+                        t2.y + TILE_HEIGHT > t1.y + offset
+                    ) {
+                        t1.isCovered = true;
+                        break;
                     }
                 }
 
-                // 消除动画：简化为快速消除并压缩其他牌
-                // 槽位中的牌会重新排序压缩，重新渲染即可
-                // 给一点点击后的延迟，体验更好
-                setTimeout(() => {
-                    renderSlotBar();
-                }, 200);
-
-                return true;
+                if (t1.isCovered) {
+                    t1.el.classList.add('covered');
+                } else {
+                    t1.el.classList.remove('covered');
+                }
             }
-            return false;
         }
 
-        // 重新开始游戏
-        function resetGame() {
-            initGame();
+        // 点击牌的逻辑
+        function handleTileClick(tileData) {
+            if (tileData.isCovered || isAnimating || slotTiles.length >= MAX_SLOTS) return;
+
+            // 1. 从桌面移除数据
+            boardTiles = boardTiles.filter(t => t.id !== tileData.id);
+            updateCoverState();
+
+            // 2. 将 DOM 元素从 board 移到 body（为了做绝对定位飞行动画）
+            const rect = tileData.el.getBoundingClientRect();
+            document.body.appendChild(tileData.el);
+            tileData.el.classList.remove('tile');
+            tileData.el.classList.add('tile', 'slot-tile'); // 复用基础样式，添加槽位特性
+            tileData.el.style.left = `${rect.left}px`;
+            tileData.el.style.top = `${rect.top}px`;
+            tileData.el.style.zIndex = 9999;
+
+            // 3. 计算插入槽位的位置（同类牌排在一起）
+            let insertIdx = slotTiles.length;
+            for (let i = 0; i < slotTiles.length; i++) {
+                if (slotTiles[i].icon === tileData.icon) {
+                    insertIdx = i + 1; // 插在同类后面
+                }
+            }
+            slotTiles.splice(insertIdx, 0, tileData);
+
+            // 4. 执行飞行动画并重排槽位
+            rearrangeSlots();
+
+            // 5. 检查三消
+            setTimeout(() => checkMatch(tileData.icon), 300); // 等待飞行动画差不多结束
         }
 
-        // 页面加载后延迟初始化，确保布局完成
-        setTimeout(initGame, 300);
+        // 重排槽位里的牌（计算它们在底部的绝对位置）
+        function rearrangeSlots() {
+            const containerRect = slotContainerEl.getBoundingClientRect();
+            // 计算每个槽位的宽度和起点
+            const gap = 4;
+            const startX = containerRect.left + 12; // 加上 padding
+            const targetY = containerRect.top + 8;
 
-        // 允许调整窗口大小后重新计算 (简化：不支持，需刷新)
+            slotTiles.forEach((tile, index) => {
+                const targetX = startX + index * (TILE_WIDTH + gap);
+                // 触发 CSS 过渡动画
+                requestAnimationFrame(() => {
+                    tile.el.style.left = `${targetX}px`;
+                    tile.el.style.top = `${targetY}px`;
+                });
+            });
+        }
+
+        // 检查消除逻辑
+        function checkMatch(icon) {
+            const matchedTiles = slotTiles.filter(t => t.icon === icon);
+
+            if (matchedTiles.length === 3) {
+                isAnimating = true;
+                // 添加爆破动画
+                matchedTiles.forEach(t => {
+                    t.el.classList.add('popping');
+                    setTimeout(() => t.el.remove(), 400); // 动画结束后删除 DOM
+                });
+
+                // 从槽位数据中移除
+                slotTiles = slotTiles.filter(t => t.icon !== icon);
+
+                // 压缩剩下的牌
+                setTimeout(() => {
+                    rearrangeSlots();
+                    isAnimating = false;
+                    checkGameState();
+                }, 400);
+            } else {
+                checkGameState();
+            }
+        }
+
+        // 检查输赢
+        function checkGameState() {
+            if (boardTiles.length === 0 && slotTiles.length === 0) {
+                // 赢了当前关卡
+                if (currentLevel < LEVELS.length - 1) {
+                    showModal('太棒了！', `你已通关第 ${currentLevel + 1} 关，准备迎接更大的挑战了吗？`, '下一关', 'win-title', () => {
+                        currentLevel++;
+                        initLevel(currentLevel);
+                    });
+                } else {
+                    showModal('👑 传奇诞生', '恭喜你通关了最变态的地狱难度！你就是羊村的骄傲！', '重新挑战', 'win-title', () => {
+                        currentLevel = 0;
+                        initLevel(currentLevel);
+                    });
+                }
+            } else if (slotTiles.length >= MAX_SLOTS) {
+                // 槽满，输了
+                showModal('挑战失败', '槽位已满，羊村的希望破灭了...', '再试一次', 'lose-title', () => {
+                    initLevel(currentLevel); // 重开当前关卡
+                });
+            }
+        }
+
+        // 弹窗控制
+        function showModal(title, desc, btnText, titleClass, callback) {
+            modalTitle.innerText = title;
+            modalTitle.className = `modal-title ${titleClass}`;
+            modalDesc.innerText = desc;
+            modalBtn.innerText = btnText;
+            modal.classList.add('show');
+
+            modalBtn.onclick = () => {
+                modal.classList.remove('show');
+                setTimeout(callback, 300); // 等待弹窗消失动画
+            };
+        }
+
+        // 禁用浏览器默认的右键和选择行为，提升游戏体验
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('selectstart', e => e.preventDefault());
+
+        // 启动第一关
+        initLevel(currentLevel);
+
     </script>
-
 </body>
 </html>
