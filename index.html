@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣味功能站</title>
+    <style>
+        /* 现代质感背景和字体 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            color: #2c3e50;
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+        }
+        .header p {
+            color: #7f8c8d;
+            margin: 0;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+        /* 卡片网格布局 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 900px;
+        }
+        /* 动态交互卡片 */
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            text-align: center;
+            text-decoration: none;
+            color: #333;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            margin: 0 0 15px 0;
+            color: #3498db;
+            font-size: 1.5em;
+        }
+        .card p {
+            margin: 0;
+            color: #95a5a6;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>探索·出发</h1>
+        <p>你的专属旅游服务聚合平台</p>
+    </div>
+
+    <div class="grid">
+        <a href="travel.html" class="card">
+            <h2>🎡 去哪旅游？</h2>
+            <p>选择困难症的救星！点击进入，让命运的转盘帮你决定下一个目的地。</p>
+        </a>
+
+        </div>
+
+</body>
+</html>
